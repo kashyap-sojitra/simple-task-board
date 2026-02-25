@@ -1,0 +1,626 @@
+/* ==========================================================
+   Task Board — Production Stylesheet
+   Modern, clean, responsive design with smooth animations
+   ========================================================== */
+
+/* ─── CSS Custom Properties (Design Tokens) ──────────── */
+:root {
+  --bg-primary: #f0f2f5;
+  --bg-secondary: #ffffff;
+  --bg-column: #f7f8fa;
+  --text-primary: #1a1d23;
+  --text-secondary: #5f6368;
+  --text-muted: #9aa0a6;
+  --border-color: #e1e4e8;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+  --shadow-drag: 0 12px 36px rgba(0, 0, 0, 0.18);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --transition-fast: 0.15s ease;
+  --transition-normal: 0.25s ease;
+  --transition-smooth: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* ─── Reset & Base ───────────────────────────────────── */
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-family);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  line-height: 1.5;
+}
+
+/* ─── App Header ─────────────────────────────────────── */
+.app-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  padding: 20px 32px;
+  text-align: center;
+  box-shadow: var(--shadow-md);
+  position: relative;
+  z-index: 10;
+}
+
+.app-header h1 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.app-header p {
+  font-size: 0.85rem;
+  opacity: 0.85;
+  margin-top: 4px;
+  font-weight: 400;
+}
+
+/* ─── Board Layout ───────────────────────────────────── */
+.board {
+  display: flex;
+  gap: 20px;
+  padding: 28px 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+  min-height: calc(100vh - 100px);
+  align-items: flex-start;
+}
+
+/* ─── Column ─────────────────────────────────────────── */
+.column {
+  flex: 1;
+  min-width: 280px;
+  max-width: 400px;
+  background: var(--bg-column);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-color);
+  transition: box-shadow var(--transition-normal);
+  overflow: hidden;
+}
+
+.column:hover {
+  box-shadow: var(--shadow-md);
+}
+
+/* Column Header */
+.column-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px;
+  border-bottom: 2px solid var(--column-color, #6366f1);
+  background: var(--bg-secondary);
+}
+
+.column-header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.column-icon {
+  font-size: 1.15rem;
+}
+
+.column-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-primary);
+}
+
+.column-count {
+  background: var(--column-color, #6366f1);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  min-width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  padding: 0 7px;
+}
+
+/* ─── Task Container (Scrollable Drop Zone) ──────────── */
+/* Shows up to 8 tasks, then scrolls */
+.task-container {
+  flex: 1;
+  padding: 12px 14px;
+  min-height: 100px;
+  max-height: 520px;
+  overflow-y: auto;
+  transition: background-color var(--transition-normal), min-height var(--transition-normal);
+}
+
+/* Scroll bar styling */
+.task-container::-webkit-scrollbar {
+  width: 5px;
+}
+
+.task-container::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.task-container::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 999px;
+}
+
+/* Drop zone highlight when dragging over */
+.task-container--drag-over {
+  background-color: rgba(99, 102, 241, 0.06);
+  border: 2px dashed var(--column-color, #6366f1);
+  border-radius: var(--radius-md);
+  min-height: 120px;
+}
+
+/* Empty state text */
+.task-container-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 80px;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-style: italic;
+  user-select: none;
+}
+
+/* ─── Task Card ──────────────────────────────────────── */
+.task-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-color);
+  cursor: grab;
+  transition:
+    transform var(--transition-smooth),
+    box-shadow var(--transition-smooth),
+    opacity var(--transition-fast),
+    border-color var(--transition-fast);
+  animation: taskSlideIn 0.3s ease forwards;
+  user-select: none;
+}
+
+.task-card:hover {
+  box-shadow: var(--shadow-md);
+  border-color: #c0c4cc;
+  transform: translateY(-1px);
+}
+
+.task-card:active {
+  cursor: grabbing;
+}
+
+/* Dragging state */
+.task-card--dragging {
+  opacity: 0.35;
+  transform: scale(0.96);
+  box-shadow: none;
+  border: 2px dashed var(--text-muted);
+}
+
+/* Ghost for drag preview */
+.task-card-ghost {
+  background: var(--bg-secondary);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-drag);
+  border: 2px solid #667eea;
+  opacity: 0.92;
+  transform: rotate(2deg);
+}
+
+/* Delete animation */
+.task-card--deleting {
+  animation: taskFadeOut 0.3s ease forwards;
+  pointer-events: none;
+}
+
+/* Drag handle */
+.task-drag-handle {
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  cursor: grab;
+  flex-shrink: 0;
+  user-select: none;
+  transition: color var(--transition-fast);
+  line-height: 1;
+}
+
+.task-card:hover .task-drag-handle {
+  color: var(--text-secondary);
+}
+
+/* Task title */
+.task-title {
+  flex: 1;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  word-break: break-word;
+  line-height: 1.4;
+}
+
+/* Inline edit input */
+.task-edit-input {
+  width: 100%;
+  padding: 4px 8px;
+  font-size: 0.9rem;
+  font-family: var(--font-family);
+  border: 2px solid #667eea;
+  border-radius: var(--radius-sm);
+  outline: none;
+  background: #fafaff;
+  color: var(--text-primary);
+  transition: border-color var(--transition-fast);
+}
+
+.task-edit-input:focus {
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+}
+
+/* Delete button */
+.task-delete-btn {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 1.2rem;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: background var(--transition-fast), color var(--transition-fast);
+  line-height: 1;
+}
+
+.task-delete-btn:hover {
+  background: #fee2e2;
+  color: #ef4444;
+}
+
+.task-delete-btn:active {
+  background: #fecaca;
+}
+
+/* ─── Drop Position Indicator ────────────────────────── */
+.drop-indicator {
+  height: 3px;
+  background: linear-gradient(90deg, #667eea, #764ba2);
+  border-radius: 999px;
+  margin: 6px 0;
+  animation: dropIndicatorPulse 1s ease infinite;
+}
+
+/* ─── Add Task Form ──────────────────────────────────── */
+.add-task-form {
+  display: flex;
+  gap: 8px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+}
+
+.add-task-input {
+  flex: 1;
+  padding: 10px 14px;
+  font-size: 0.85rem;
+  font-family: var(--font-family);
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-column);
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.add-task-input::placeholder {
+  color: var(--text-muted);
+}
+
+.add-task-input:focus {
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+/* Error shake animation */
+.add-task-input--error {
+  border-color: #ef4444 !important;
+  animation: inputShake 0.4s ease;
+}
+
+.add-task-btn {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  font-size: 1.3rem;
+  font-weight: 700;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), opacity var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.add-task-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.35);
+}
+
+.add-task-btn:active {
+  transform: scale(0.95);
+}
+
+/* ─── Animations ─────────────────────────────────────── */
+@keyframes taskSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes taskFadeOut {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.92) translateX(30px);
+  }
+}
+
+@keyframes inputShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+@keyframes dropIndicatorPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* ─── Confirm Modal ──────────────────────────────────── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0);
+  backdrop-filter: blur(0px);
+  transition: background 0.3s ease, backdrop-filter 0.3s ease;
+  padding: 20px;
+}
+
+.modal-overlay--visible {
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(4px);
+}
+
+.modal {
+  background: var(--bg-secondary);
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+  padding: 32px;
+  max-width: 400px;
+  width: 100%;
+  text-align: center;
+  transform: scale(0.85) translateY(20px);
+  opacity: 0;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+}
+
+.modal--visible {
+  transform: scale(1) translateY(0);
+  opacity: 1;
+}
+
+.modal--closing {
+  animation: modalExit 0.2s ease forwards;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.modal-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+}
+
+.modal-icon--danger {
+  background: #fef2f2;
+  border: 2px solid #fecaca;
+}
+
+.modal-icon--warning {
+  background: #fffbeb;
+  border: 2px solid #fed7aa;
+}
+
+.modal-icon--info {
+  background: #eff6ff;
+  border: 2px solid #bfdbfe;
+}
+
+.modal-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.modal-message {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: 28px;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+.modal-btn {
+  padding: 10px 24px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-family: var(--font-family);
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
+  min-width: 100px;
+}
+
+.modal-btn:active {
+  transform: scale(0.96);
+}
+
+.modal-btn--cancel {
+  background: var(--bg-column);
+  color: var(--text-secondary);
+  border: 1.5px solid var(--border-color);
+}
+
+.modal-btn--cancel:hover {
+  background: #e8eaed;
+  border-color: #ccc;
+}
+
+.modal-btn--danger {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+}
+
+.modal-btn--danger:hover {
+  box-shadow: 0 4px 16px rgba(239, 68, 68, 0.4);
+  transform: translateY(-1px);
+}
+
+.modal-btn--warning {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+}
+
+.modal-btn--warning:hover {
+  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.4);
+}
+
+.modal-btn--info {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+}
+
+.modal-btn--info:hover {
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.4);
+}
+
+@keyframes modalExit {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.9) translateY(10px);
+  }
+}
+
+/* ─── Responsive Layout ──────────────────────────────── */
+@media (max-width: 900px) {
+  .board {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 16px;
+  }
+
+  .column {
+    max-width: 100%;
+    min-width: auto;
+  }
+
+  .app-header h1 {
+    font-size: 1.3rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .board {
+    padding: 10px;
+    gap: 14px;
+  }
+
+  .app-header {
+    padding: 16px;
+  }
+
+  .column-header {
+    padding: 12px 14px;
+  }
+
+  .task-card {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .add-task-form {
+    padding: 10px 12px;
+  }
+}
